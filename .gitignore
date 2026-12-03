@@ -1,0 +1,13 @@
+.*
+!.gitignore
+!.gitattributes
+outputs/*
+__pycache__/
+*.pyc
+*.pt
+*.pth
+# Results are generated. Only the figures of the paper are tracked.
+results/*
+!results/linear_probing/
+results/linear_probing/*
+!results/linear_probing/figures/

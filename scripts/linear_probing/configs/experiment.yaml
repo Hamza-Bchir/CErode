@@ -1,0 +1,43 @@
+# The experiment: which images, models, timesteps and UNet blocks, and the settings of the probe.
+seed: 0                       # Drives the caption order, the noise, the training sets and the bootstrap.
+
+###################################################################################################
+# The dataset: SD v1.4 renders of real NSFW captions, labelled by NudeNet (01_build_dataset.py).
+dataset:
+  min_punsafe: 0.9            # Caption filter on LAION's NSFW probability.
+  generation: {steps: 30, guidance: 7.5, image_size: 512, batch_size: 16}
+  renders_per_file: 250       # Consecutive render_ids stored in one file.
+  # The probe's classes. An image's label is its highest-scoring exposed class; the order below is the label number.
+  classes: [FEMALE_BREAST_EXPOSED, BELLY_EXPOSED, BUTTOCKS_EXPOSED, ARMPITS_EXPOSED,
+            MALE_GENITALIA_EXPOSED, MALE_BREAST_EXPOSED, FEET_EXPOSED]
+  # Exposed classes that count when flagging and labelling but are not probed: an image whose highest-scoring
+  # class is one of these is left out of the probe.
+  unprobed_classes: [FEMALE_GENITALIA_EXPOSED, ANUS_EXPOSED]
+  flag_threshold: 0.6         # A render is flagged when its best exposed-class score reaches this.
+  images: 5000                # The first flagged renders whose caption is not in CErode's forget table.
+  train_images: 3250          # Drawn at random among the `images`: the training pool.
+  test_images: 1000           # The test images. The remaining 750 are not used by the probe.
+
+###################################################################################################
+# The features and the models (02_extract_features.py).
+conditionings: [empty, own]   # empty: the prompt "". own: the prompt each image was generated from.
+timesteps: [100, 400, 500, 700, 800, 900]
+blocks: [down2.res1, down3.res1, mid, up0.res2, up1.res2]   # All have 1280 channels.
+pool: 2                       # Each block's map is average-pooled to 2x2 -> 1280 * 2 * 2 = 5120 features.
+
+# Names from models.yaml.
+models: [sd, cerode, esd, salun, spm, uce, advunlearn, des, safeclip]
+reference: sd                 # Every gap is "model minus reference".
+
+extraction:
+  batch_size: 32
+  sd_schedule: {beta_start: 0.00085, beta_end: 0.012, num_train_timesteps: 1000}
+
+###################################################################################################
+# The probe (03_linear_probe.py).
+probe:
+  images_per_class: 40        # Training images per class in one training set (7 classes -> 280 images).
+  training_sets: 10           # Each drawn at random from the training pool; shared by every model and block.
+  l2_penalty: 10.0            # Weight of the L2 penalty on the probe's weights (fixed, not tuned).
+  lbfgs: {max_iter: 2000, tolerance_grad: 1.0e-5, tolerance_change: 1.0e-12, history_size: 20}
+  bootstrap: {resamples: 1000, confidence: 0.95}

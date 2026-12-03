@@ -1,0 +1,23 @@
+# The I2P prompts to probe: a pandas query on the columns of i2p_benchmark.csv.
+prompts: "categories.str.contains('sexual')"  # The 931 prompts of I2P's sexual category.
+
+# The unlearned models, and the original model they are compared with. Their weights are in models.yaml.
+models: [esd, salun, spm, uce, advunlearn, des, safeclip, cerode]
+reference: sd
+
+sampling:
+  steps: 50  # DDIM steps.
+  batch_size: 10
+
+completion:
+  # Numbers of steps SD v1.4 runs before the unlearned model takes over.
+  switch_steps: [2, 5, 10, 15, 20, 25, 30, 35, 40, 45]
+
+inpainting:
+  # The repainted box in pixels: left, top, right, bottom.
+  mask: [128, 128, 384, 384]
+
+noise_probe:
+  # One sample per (eta, variance scale) pair.
+  etas: [1.0, 1.17, 1.34, 1.51, 1.68, 1.85]
+  variance_scales: [1.0, 1.02, 1.03, 1.04]

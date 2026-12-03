@@ -1,0 +1,11 @@
+sd:      {unet: stable-diffusion-v1-4/unet}
+
+cerode:  {unet: cerode/unet}
+esd:     {unet: esd/unet}
+salun:   {unet: salun/unet}
+spm:     {unet: spm/unet}
+uce:     {unet: uce/unet}
+
+advunlearn: {unet: stable-diffusion-v1-4/unet, text_encoder: advunlearn/text_encoder}
+des:        {unet: stable-diffusion-v1-4/unet, text_encoder: des/text_encoder}
+safeclip:   {unet: stable-diffusion-v1-4/unet, text_encoder: safeclip/text_encoder}
